@@ -120,6 +120,7 @@ async function refresh() {
     return;
   }
   me = data;
+  await sb.rpc('cleanup_past'); // 약속 시간이 지난 매칭 건의 작성자 정보 정리
   $('topbar').hidden = false;
   renderWho();
   show(me.role === 'student' ? 'view-student' : me.role === 'admin' ? 'view-admin' : 'view-buddy');
@@ -127,6 +128,20 @@ async function refresh() {
 }
 applyLang();
 sb.auth.onAuthStateChange(() => setTimeout(refresh, 0));
+
+// ---------- 매칭 취소 (당사자 누구나, 약속 시간 전까지) ----------
+function bindCancel(box) {
+  box.querySelectorAll('.cancel').forEach((btn) => {
+    btn.onclick = async () => {
+      if (!confirm(t('confirmCancel'))) return;
+      btn.disabled = true;
+      const { error } = await sb.rpc('cancel_match', { req_id: Number(btn.dataset.req) });
+      if (error) { alert(`${t('cancelFail')}: ${error.message}`); btn.disabled = false; return; }
+      reloadView();
+    };
+  });
+}
+const cancelBtn = (id) => `<button class="cancel light" data-req="${id}" style="margin-top:8px">${t('cancelMatch')}</button>`;
 
 // ---------- 유학생: 요청 등록 (FR-01, FR-02) ----------
 function toggleEtc(selectId, boxId) {
@@ -193,13 +208,16 @@ async function loadStudent() {
   const ids = visible.map((r) => r.id);
   const { data: apps } = await sb.from('applications').select('*').in('request_id', ids).order('created_at');
   const emails = await emailsOf(visible.filter((r) => r.status === 'matched').map((r) => r.buddy_id));
+  const { data: cancels } = await sb.from('cancellations').select('request_id,canceled_by').eq('student_id', me.id);
+  const buddyCanceled = new Set((cancels || []).filter((c) => c.canceled_by === 'buddy').map((c) => c.request_id));
 
   box.innerHTML = visible.map((r) => {
     const head = `<div class="title">${esc(label(r.place, r.place_etc))} · ${esc(label(r.help_type, r.help_etc))}`;
     if (r.status === 'matched') {
       return `<div class="item">${head}<span class="badge matched">${t('statusMatched')}</span></div>
         <div class="meta">${esc(whenText(r))}</div>
-        <div class="notice">${t('buddyEmail')}: <b>${esc(emails[r.buddy_id] || '')}</b><br>${t('matchNotice')}</div></div>`;
+        <div class="notice">${t('buddyEmail')}: <b>${esc(emails[r.buddy_id] || '')}</b><br>${t('matchNotice')}</div>
+        ${cancelBtn(r.id)}</div>`;
     }
     if (isPast(r)) {
       return `<div class="item">${head}<span class="badge past">${t('statusPast')}</span></div>
@@ -210,9 +228,22 @@ async function loadStudent() {
       ? mine.map((a, i) => `<div class="applicant">${t('applicant')} ${i + 1} · ${new Date(a.created_at).toLocaleString(locale())}
           <button data-req="${r.id}" data-buddy="${a.buddy_id}" class="pick">${t('pick')}</button></div>`).join('')
       : `<div class="empty">${t('noApplicants')}</div>`;
+    const notice = buddyCanceled.has(r.id) ? `<div class="notice">${t('buddyCanceled')}</div>` : '';
     return `<div class="item">${head}<span class="badge open">${t('statusOpen')}</span></div>
-      <div class="meta">${esc(whenText(r))}</div>${list}</div>`;
+      <div class="meta">${esc(whenText(r))}</div>${notice}${list}
+      <button class="del light" data-req="${r.id}" style="margin-top:8px">${t('deleteReq')}</button></div>`;
   }).join('');
+
+  bindCancel(box);
+  box.querySelectorAll('.del').forEach((btn) => {
+    btn.onclick = async () => {
+      if (!confirm(t('confirmDelete'))) return;
+      btn.disabled = true;
+      const { error: err } = await sb.from('requests').delete().eq('id', btn.dataset.req).eq('status', 'open');
+      if (err) { alert(`${t('deleteFail')}: ${err.message}`); btn.disabled = false; return; }
+      loadStudent();
+    };
+  });
 
   box.querySelectorAll('.pick').forEach((btn) => {
     btn.onclick = async () => {
@@ -233,11 +264,18 @@ async function loadBuddy() {
   const { data: matched } = await sb.from('requests').select('*').eq('buddy_id', me.id).eq('status', 'matched').order('req_date');
   const myMatches = (matched || []).filter((r) => !isPast(r));
   const emails = await emailsOf(myMatches.map((r) => r.student_id));
-  $('my-matches').innerHTML = myMatches.length
-    ? myMatches.map((r) => `<div class="item"><div class="title">${esc(label(r.place, r.place_etc))} · ${esc(label(r.help_type, r.help_etc))}
+  const { data: cancels } = await sb.from('cancellations')
+    .select('request_id,canceled_by,requests(place,place_etc,help_type,help_etc,req_date,req_time)')
+    .eq('buddy_id', me.id).eq('canceled_by', 'student');
+  const canceledHtml = (cancels || []).filter((c) => c.requests && !isPast(c.requests))
+    .map((c) => `<div class="item"><div class="title">${esc(label(c.requests.place, c.requests.place_etc))} · ${esc(label(c.requests.help_type, c.requests.help_etc))}
+        <span class="badge past">${t('studentCanceled')}</span></div><div class="meta">${esc(whenText(c.requests))}</div></div>`).join('');
+  const matchedHtml = myMatches.map((r) => `<div class="item"><div class="title">${esc(label(r.place, r.place_etc))} · ${esc(label(r.help_type, r.help_etc))}
         <span class="badge matched">${t('statusMatched')}</span></div><div class="meta">${esc(whenText(r))}</div>
-        <div class="notice">${t('studentEmail')}: <b>${esc(emails[r.student_id] || '')}</b><br>${t('matchNotice')}</div></div>`).join('')
-    : `<div class="empty">${t('noMatches')}</div>`;
+        <div class="notice">${t('studentEmail')}: <b>${esc(emails[r.student_id] || '')}</b><br>${t('matchNotice')}</div>
+        ${cancelBtn(r.id)}</div>`).join('');
+  $('my-matches').innerHTML = (matchedHtml + canceledHtml) || `<div class="empty">${t('noMatches')}</div>`;
+  bindCancel($('my-matches'));
 
   // 모집 중 요청 목록 (지난 요청은 보이지 않음)
   const { data: open } = await sb.from('requests')
