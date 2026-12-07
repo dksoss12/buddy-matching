@@ -107,7 +107,10 @@ $('signup-form').addEventListener('submit', async (e) => {
   if (password.length < 6) return setMsg('su-msg', t('pw6'), true);
   const { data, error } = await sb.auth.signUp({
     email, password,
-    options: { data: { role: $('su-role').value }, emailRedirectTo: location.origin },
+    options: {
+      data: { role: $('su-role').value },
+      emailRedirectTo: location.origin,
+    },
   });
   if (error) return setMsg('su-msg', `${t('signupFail')}: ${error.message}`, true);
   if (data.session) setMsg('su-msg', t('signedUp'));
@@ -332,7 +335,9 @@ async function loadStudent() {
     }
     const mine = (apps || []).filter((a) => a.request_id === r.id);
     const list = mine.length
-      ? mine.map((a, i) => `<div class="applicant"><div>${t('applicant')} ${i + 1} <span>${shortTime(a.created_at)}</span></div>
+      ? mine.map((a, i) => `<div class="applicant"><div class="info">${t('applicant')} ${i + 1}
+<span>${shortTime(a.created_at)}</span>
+            <div class="chips">${a.zh_level ? `<span class="chip lv">${t('zhPrefix')} · ${t('lv_' + a.zh_level)}</span>` : ''}${(a.tags || []).map((g) => `<span class="chip">✓ ${t('tag_' + g)}</span>`).join('')}</div></div>
           <button data-req="${r.id}" data-buddy="${a.buddy_id}" class="pick">${t('pick')}</button></div>`).join('')
       : `<div class="empty">${t('noApplicants')}</div>`;
     const notice = buddyCanceled.has(r.id) ? `<div class="notice">${t('buddyCanceled')}</div>` : '';
@@ -384,6 +389,34 @@ async function loadStudent() {
 }
 
 // ---------- 버디: 목록 보기 · 지원하기 ----------
+// 지원 창: 중국어 실력(필수) + 해당 항목(선택). 취소하면 null
+function askApplyInfo() {
+  return new Promise((resolve) => {
+    const dlg = $('apply-dlg'), f = $('apply-form');
+    f.reset();
+    $('zh-err').hidden = true;
+    dlg.returnValue = '';
+    dlg.onclose = () => {
+      if (dlg.returnValue !== 'ok') return resolve(null);
+      resolve({
+        zh_level: f.querySelector('input[name="zh"]:checked').value,
+        tags: [...f.querySelectorAll('input[name="tag"]:checked')].map((c) => c.value),
+      });
+    };
+    dlg.showModal();
+  });
+}
+// 중국어 실력을 안 고르면 창이 닫히지 않음
+$('apply-ok').addEventListener('click', (e) => {
+  if (!$('apply-form').querySelector('input[name="zh"]:checked')) { e.preventDefault(); $('zh-err').hidden = false; }
+});
+$('apply-form').addEventListener('change', (e) => {
+  if (e.target.name === 'zh') $('zh-err').hidden = true;
+  // '해본 적 있어요'와 '처음이지만'은 같이 고를 수 없음
+  const pair = { experienced: 'first_time', first_time: 'experienced' }[e.target.value];
+  if (e.target.checked && pair) $('apply-form').querySelector(`input[value="${pair}"]`).checked = false;
+});
+
 async function loadBuddy() {
   // 내 매칭 (약속 시간 전까지만 보임)
   const { data: matched } = await sb.from('requests').select('*').eq('buddy_id', me.id).eq('status', 'matched').order('req_date');
@@ -419,8 +452,10 @@ async function loadBuddy() {
 
   $('open-requests').querySelectorAll('.apply:not([disabled])').forEach((btn) => {
     btn.onclick = async () => {
+      const info = await askApplyInfo(); // { zh_level, tags } 또는 취소 시 null
+      if (!info) return;
       btn.disabled = true;
-      const { error } = await sb.from('applications').insert({ request_id: Number(btn.dataset.req) });
+      const { error } = await sb.from('applications').insert({ request_id: Number(btn.dataset.req), ...info });
       if (error) await showAlert(error.code === '23505' ? t('alreadyApplied') : `${t('applyFail')}: ${error.message}`);
       loadBuddy();
     };

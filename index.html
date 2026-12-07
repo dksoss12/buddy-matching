@@ -190,6 +190,22 @@
   #otp-code { height: 56px; }
   .applicant span { color: var(--muted); font-variant-numeric: tabular-nums; }
   .applicant button { flex-shrink: 0; white-space: nowrap; }
+  .check { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 10px 0; font-size: 15px; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--navy); flex-shrink: 0; }
+  .applicant .info { min-width: 0; }
+  .applicant .lv { display: inline-block; font-size: 12px; font-weight: 600; color: var(--navy); background: var(--navy-soft); padding: 1px 8px; border-radius: 99px; margin-left: 4px; }
+  .tags { font-size: 13px; color: var(--ink); margin-top: 4px; line-height: 1.5; }
+  .dlg h2 { margin-bottom: 6px; }
+  .choices { border: 0; padding: 0; margin: 14px 0 0; }
+  .choices legend { font-size: 13.5px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  .choice { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; margin-top: 6px; font-weight: 500; cursor: pointer; }
+  .choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--navy); flex-shrink: 0; }
+  .choice:has(input:checked) { border-color: var(--navy); background: var(--navy-soft); }
+  .dlg .hint { margin: 12px 0 16px; }
+  .applicant .info { min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { font-size: 12.5px; padding: 3px 9px; border-radius: 99px; background: var(--navy-soft); color: var(--navy); font-weight: 600; }
+  .chip.lv { background: var(--navy); color: #fff; }
 </style>
 </head>
 <body>
@@ -359,6 +375,30 @@
     <div class="dlg-actions">
       <button id="dlg-cancel" value="cancel" class="light">취소</button>
       <button id="dlg-ok" value="ok">확인</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="apply-dlg" class="dlg">
+  <form method="dialog" id="apply-form">
+    <h2 data-i18n="applyTitle">지원하기</h2>
+    <fieldset class="choices">
+      <legend data-i18n="zhLevel">중국어 실력</legend>
+      <label class="choice"><input type="radio" name="zh" value="basic"><span data-i18n="lv_basic">기초</span></label>
+      <label class="choice"><input type="radio" name="zh" value="daily"><span data-i18n="lv_daily">일상 대화 가능</span></label>
+      <label class="choice"><input type="radio" name="zh" value="fluent"><span data-i18n="lv_fluent">능숙</span></label>
+      <div class="req-error" id="zh-err" data-i18n="zhRequired" hidden>중국어 실력을 골라 주세요</div>
+    </fieldset>
+    <fieldset class="choices">
+      <legend data-i18n="applyTags">해당하는 것을 골라 주세요 (선택)</legend>
+      <label class="choice"><input type="checkbox" name="tag" value="visited"><span data-i18n="tag_visited">이 장소에 가본 적 있어요</span></label>
+      <label class="choice"><input type="checkbox" name="tag" value="experienced"><span data-i18n="tag_experienced">비슷한 도움을 해본 적 있어요</span></label>
+      <label class="choice"><input type="checkbox" name="tag" value="free_time"><span data-i18n="tag_free_time">당일 시간 여유가 있어요</span></label>
+      <label class="choice"><input type="checkbox" name="tag" value="first_time"><span data-i18n="tag_first_time">처음이지만 열심히 도울게요</span></label>
+    </fieldset>
+    <p class="hint" data-i18n="applyHint">유학생에게는 중국어로 번역되어 보입니다.</p>
+    <div class="dlg-actions">
+      <button value="cancel" class="light" formnovalidate data-i18n="cancel">취소</button>
+      <button value="ok" id="apply-ok" data-i18n="apply">지원하기</button>
     </div>
   </form>
 </dialog>
