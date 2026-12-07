@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
   /* 한국외대체 (학교 배포 글꼴): 한글·영문·숫자 / 중국어는 Noto Sans SC */
-  @font-face { font-family: "HUFS"; src: url("hufs-M.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
-  @font-face { font-family: "HUFS"; src: url("hufs-B.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+  @font-face { font-family: "HUFS"; src: url("hufs-M.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF; }
+  @font-face { font-family: "HUFS"; src: url("hufs-B.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF; }
   :root {
     --w: 540px;            /* 화면 최대 너비 (컴퓨터에서는 넓어짐) */
     --navy: #0B2A5B;       /* 주요 색: 남색 */
@@ -188,6 +188,8 @@
   input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.4em; }
   input, select { height: 48px; }
   #otp-code { height: 56px; }
+  .applicant span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .applicant button { flex-shrink: 0; white-space: nowrap; }
 </style>
 </head>
 <body>

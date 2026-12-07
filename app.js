@@ -79,6 +79,10 @@ function setMsg(id, text, isError = false) {
 function label(main, etc) { return main === '기타' ? `${cat('기타')}(${etc})` : cat(main); }
 function whenText(r) { return `${r.req_date} ${String(r.req_time).slice(0, 5)}`; }
 function isPast(r) { return new Date(`${r.req_date}T${r.req_time}`) < new Date(); }
+function shortTime(iso) { // 예: 12/7 19:23
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 function locale() { return lang === 'zh' ? 'zh-CN' : 'ko-KR'; }
 
 // FR-03: 이메일 앞부분만 입력, @가 들어가면 거절
@@ -328,7 +332,7 @@ async function loadStudent() {
     }
     const mine = (apps || []).filter((a) => a.request_id === r.id);
     const list = mine.length
-      ? mine.map((a, i) => `<div class="applicant">${t('applicant')} ${i + 1} · ${new Date(a.created_at).toLocaleString(locale())}
+      ? mine.map((a, i) => `<div class="applicant"><div>${t('applicant')} ${i + 1} <span>${shortTime(a.created_at)}</span></div>
           <button data-req="${r.id}" data-buddy="${a.buddy_id}" class="pick">${t('pick')}</button></div>`).join('')
       : `<div class="empty">${t('noApplicants')}</div>`;
     const notice = buddyCanceled.has(r.id) ? `<div class="notice">${t('buddyCanceled')}</div>` : '';
@@ -470,7 +474,7 @@ function renderNotifs() {
   $('notif-list').innerHTML = notifs.length
     ? notifs.map((n) => `<div class="notif ${n.is_read ? '' : 'unread'}">
         <div>${esc(t(NOTIF_TEXT[n.kind], { req: `${label(n.place, n.place_etc)} · ${label(n.help_type, n.help_etc)} (${whenText(n)})` }))}</div>
-        <div class="notif-time">${new Date(n.created_at).toLocaleString(locale())}</div></div>`).join('')
+        <div class="notif-time">${shortTime(n.created_at)}</div></div>`).join('')
     : `<div class="empty">${t('noNotifications')}</div>`;
 }
 
