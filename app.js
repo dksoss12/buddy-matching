@@ -37,6 +37,34 @@ document.querySelectorAll('.langbar button').forEach((b) => {
 });
 
 // ---------- 공통 도우미 ----------
+// 사이트 디자인에 맞춘 확인 창 / 안내 창 (브라우저 기본 팝업 대신)
+function askConfirm(message, { okKey = 'ok', danger = false } = {}) {
+  return new Promise((resolve) => {
+    const dlg = $('dlg');
+    $('dlg-msg').textContent = message;
+    $('dlg-ok').textContent = t(okKey);
+    $('dlg-ok').classList.toggle('danger', danger);
+    $('dlg-cancel').hidden = false;
+    $('dlg-cancel').textContent = t('cancel');
+    dlg.onclose = () => resolve(dlg.returnValue === 'ok');
+    dlg.returnValue = '';
+    dlg.showModal();
+    $('dlg-cancel').focus(); // 실수 방지: 기본 선택은 '취소'
+  });
+}
+function showAlert(message) {
+  return new Promise((resolve) => {
+    const dlg = $('dlg');
+    $('dlg-msg').textContent = message;
+    $('dlg-ok').textContent = t('ok');
+    $('dlg-ok').classList.remove('danger');
+    $('dlg-cancel').hidden = true;
+    dlg.onclose = () => resolve();
+    dlg.showModal();
+    $('dlg-ok').focus();
+  });
+}
+
 function show(viewId) {
   document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== viewId; });
 }
@@ -183,10 +211,10 @@ sb.auth.onAuthStateChange(() => setTimeout(refresh, 0));
 function bindCancel(box) {
   box.querySelectorAll('.cancel').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm(t('confirmCancel'))) return;
+      if (!(await askConfirm(t('confirmCancel'), { okKey: 'cancelOk', danger: true }))) return;
       btn.disabled = true;
       const { error } = await sb.rpc('cancel_match', { req_id: Number(btn.dataset.req) });
-      if (error) { alert(`${t('cancelFail')}: ${error.message}`); btn.disabled = false; return; }
+      if (error) { showAlert(`${t('cancelFail')}: ${error.message}`); btn.disabled = false; return; }
       reloadView();
     };
   });
@@ -330,22 +358,22 @@ async function loadStudent() {
   });
   box.querySelectorAll('.del').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm(t('confirmDelete'))) return;
+      if (!(await askConfirm(t('confirmDelete'), { okKey: 'deleteOk', danger: true }))) return;
       btn.disabled = true;
       const { error: err } = await sb.from('requests').delete().eq('id', btn.dataset.req).eq('status', 'open');
-      if (err) { alert(`${t('deleteFail')}: ${err.message}`); btn.disabled = false; return; }
+      if (err) { showAlert(`${t('deleteFail')}: ${err.message}`); btn.disabled = false; return; }
       loadStudent();
     };
   });
 
   box.querySelectorAll('.pick').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm(t('confirmPick'))) return;
+      if (!(await askConfirm(t('confirmPick'), { okKey: 'pickOk' }))) return;
       btn.disabled = true;
       const { error: err } = await sb.from('requests')
         .update({ status: 'matched', buddy_id: btn.dataset.buddy, matched_at: new Date().toISOString() })
         .eq('id', btn.dataset.req).eq('status', 'open');
-      if (err) { alert(`${t('matchFail')}: ${err.message}`); btn.disabled = false; return; }
+      if (err) { showAlert(`${t('matchFail')}: ${err.message}`); btn.disabled = false; return; }
       loadStudent();
     };
   });
@@ -389,7 +417,7 @@ async function loadBuddy() {
     btn.onclick = async () => {
       btn.disabled = true;
       const { error } = await sb.from('applications').insert({ request_id: Number(btn.dataset.req) });
-      if (error) alert(error.code === '23505' ? t('alreadyApplied') : `${t('applyFail')}: ${error.message}`);
+      if (error) await showAlert(error.code === '23505' ? t('alreadyApplied') : `${t('applyFail')}: ${error.message}`);
       loadBuddy();
     };
   });
@@ -470,10 +498,10 @@ setInterval(() => { if (me && !document.hidden) loadNotifications(); }, 30000);
 
 // ---------- 회원 탈퇴 (진행 중인 매칭이 있으면 불가) ----------
 $('withdraw').onclick = async () => {
-  if (!confirm(t('confirmWithdraw'))) return;
+  if (!(await askConfirm(t('confirmWithdraw'), { okKey: 'withdrawOk', danger: true }))) return;
   const { error } = await sb.rpc('delete_my_account');
   if (error) {
-    alert(/ACTIVE_MATCH/.test(error.message) ? t('withdrawBlocked') : `${t('withdrawFail')}: ${error.message}`);
+    showAlert(/ACTIVE_MATCH/.test(error.message) ? t('withdrawBlocked') : /시험용/.test(error.message) ? t('testAccount') : `${t('withdrawFail')}: ${error.message}`);
     return;
   }
   await sb.auth.signOut().catch(() => {});
