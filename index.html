@@ -43,6 +43,15 @@
   .done { text-align: center; padding: 24px 8px; }
   .done .big { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
   .empty { font-size: 14px; color: #888; margin-top: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: #f4f6fa; border-radius: 10px; padding: 12px; }
+  .stat .num { font-size: 22px; font-weight: 700; color: #1f3c88; }
+  .stat .lbl { font-size: 12px; color: #555; margin-top: 2px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+  .bar-row .name { width: 110px; flex-shrink: 0; }
+  .bar-row .bar { height: 12px; background: #1f3c88; border-radius: 6px; }
+  .bar-row .cnt { color: #555; }
+  a.mail { display: inline-block; margin-top: 8px; font-size: 13px; color: #1f3c88; }
 </style>
 </head>
 <body>
@@ -150,6 +159,24 @@
     <div class="card">
       <h2>도움 요청 목록 (모집 중)</h2>
       <div id="open-requests"></div>
+    </div>
+  </section>
+
+  <!-- 관리자(국제교류팀) 화면 -->
+  <section class="view" id="view-admin" hidden>
+    <div class="card">
+      <h2>운영 현황</h2>
+      <div id="admin-stats"></div>
+    </div>
+    <div class="card">
+      <h2>장소별 요청 건수</h2>
+      <div id="admin-by-place"></div>
+      <h2 style="margin-top:18px">도움 종류별 요청 건수</h2>
+      <div id="admin-by-help"></div>
+    </div>
+    <div class="card">
+      <h2>매칭되지 않은 요청</h2>
+      <div id="admin-unmatched"></div>
     </div>
   </section>
 

@@ -4,8 +4,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // ① 여기 두 줄만 바꾸면 돼요 (Supabase → Project Settings → API)
 //    anon public 키만 넣고, service_role 키는 절대 넣지 마세요.
 // ==========================================================
-const SUPABASE_URL = 'https://iajonclsmcfemqdbkrhj.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_QQYhGMXLIhAahbQpvz-dBQ_MxE5ZVM3';
+const SUPABASE_URL = '여기에_Project_URL_붙여넣기';
+const SUPABASE_ANON_KEY = '여기에_anon_public_키_붙여넣기';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const DOMAIN = '@hufs.ac.kr';
@@ -88,8 +88,10 @@ async function refresh() {
   }
   me = data;
   $('topbar').hidden = false;
-  $('who').textContent = `${me.email} · ${me.role === 'student' ? '유학생' : '버디'}`;
+  const roleName = { student: '유학생', buddy: '버디', admin: '국제교류팀 담당자' }[me.role];
+  $('who').textContent = `${me.email} · ${roleName}`;
   if (me.role === 'student') { show('view-student'); loadStudent(); }
+  else if (me.role === 'admin') { show('view-admin'); loadAdmin(); }
   else { show('view-buddy'); loadBuddy(); }
 }
 // 로그인 상태가 바뀔 때마다 화면을 다시 그림
@@ -229,4 +231,40 @@ async function loadBuddy() {
       loadBuddy();
     };
   });
+}
+
+// ---------- 관리자(국제교류팀): 운영 현황 · 미매칭 요청 (BR-04) ----------
+function minutesText(m) {
+  if (m == null) return '-';
+  if (m < 60) return `${m}분`;
+  return `${Math.floor(m / 60)}시간 ${m % 60}분`;
+}
+function bars(rows) {
+  if (!rows.length) return '<div class="empty">아직 요청이 없습니다.</div>';
+  const max = Math.max(...rows.map((r) => r.cnt));
+  return rows.map((r) => `<div class="bar-row"><span class="name">${esc(r.name)}</span>
+    <span class="bar" style="width:${Math.max(6, (r.cnt / max) * 180)}px"></span><span class="cnt">${r.cnt}건</span></div>`).join('');
+}
+
+async function loadAdmin() {
+  const { data: s, error } = await sb.rpc('admin_stats');
+  if (error) { $('admin-stats').innerHTML = `<div class="empty">불러오지 못했습니다: ${esc(error.message)}</div>`; return; }
+  $('admin-stats').innerHTML = `<div class="stats">
+    <div class="stat"><div class="num">${s.total}</div><div class="lbl">전체 요청</div></div>
+    <div class="stat"><div class="num">${s.matched}</div><div class="lbl">매칭 완료</div></div>
+    <div class="stat"><div class="num">${s.open}</div><div class="lbl">모집 중</div></div>
+    <div class="stat"><div class="num">${s.expired}</div><div class="lbl">기간 지남 (미매칭)</div></div>
+    <div class="stat" style="grid-column: span 2"><div class="num">${minutesText(s.avg_minutes)}</div>
+      <div class="lbl">요청 등록부터 매칭까지 평균 시간</div></div></div>`;
+  $('admin-by-place').innerHTML = bars(s.by_place);
+  $('admin-by-help').innerHTML = bars(s.by_help);
+
+  const { data: list } = await sb.rpc('admin_unmatched');
+  $('admin-unmatched').innerHTML = (list && list.length)
+    ? list.map((r) => `<div class="item"><div class="title">${esc(label(r.place, r.place_etc))} · ${esc(label(r.help_type, r.help_etc))}
+        <span class="badge ${r.expired ? 'past' : 'open'}">${r.expired ? '기간 지남' : '모집 중'}</span></div>
+        <div class="meta">${esc(whenText(r))} · 지원자 ${r.applicants}명</div>
+        <div class="meta">유학생: ${esc(r.student_email)}</div>
+        <a class="mail" href="mailto:${encodeURIComponent(r.student_email)}">유학생에게 메일 보내기</a></div>`).join('')
+    : '<div class="empty">매칭되지 않은 요청이 없습니다.</div>';
 }
