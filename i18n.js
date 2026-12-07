@@ -2,8 +2,9 @@
 // 사용자가 직접 입력한 내용(기타 칸 등)은 번역하지 않음 — 오역 방지
 export const TEXT = {
   ko: {
-    appTitle: '버디 매칭', logout: '로그아웃',
+    appTitle: '버디 매칭', schoolOnly: '한국외대 학생 전용', disclaimer: '학생 개인 프로젝트 시제품입니다. 한국외대 공식 서비스가 아닙니다.', logout: '로그아웃',
     authTitle: '중국인 유학생 생활 도움 요청·버디 매칭',
+    authSub: '병원·은행·행정기관에 혼자 가기 막막할 때, 한국인 버디에게 도움을 요청하세요.',
     tabLogin: '로그인', tabSignup: '회원가입',
     schoolEmail: '학교 이메일', schoolEmailFront: '학교 이메일 (앞부분만 입력)', idPh: '아이디',
     password: '비밀번호', password6: '비밀번호 (6자 이상)', role: '역할',
@@ -42,8 +43,9 @@ export const TEXT = {
            '동행': '동행', '통역': '통역', '서류 작성 도움': '서류 작성 도움' },
   },
   zh: {
-    appTitle: '伙伴匹配', logout: '退出登录',
+    appTitle: '伙伴匹配', schoolOnly: '韩国外国语大学学生专用', disclaimer: '本网站为学生个人项目原型，并非韩国外国语大学官方服务。', logout: '退出登录',
     authTitle: '中国留学生生活帮助请求·伙伴匹配',
+    authSub: '一个人去医院、银行、行政机关没把握时，向韩国伙伴求助吧。',
     tabLogin: '登录', tabSignup: '注册',
     schoolEmail: '学校邮箱', schoolEmailFront: '学校邮箱（只需输入@前面的部分）', idPh: '用户名',
     password: '密码', password6: '密码（至少6位）', role: '身份',

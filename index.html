@@ -4,68 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버디 매칭 · 유학생 생활 도움 요청</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  /* 한국외대체 (학교 배포 글꼴): 한글·영문·숫자 / 중국어는 Noto Sans SC */
+  @font-face { font-family: "HUFS"; src: url("hufs-M.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+  @font-face { font-family: "HUFS"; src: url("hufs-B.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+  :root {
+    --w: 540px;            /* 화면 최대 너비 (컴퓨터에서는 넓어짐) */
+    --navy: #0B2A5B;       /* 주요 색: 남색 */
+    --navy-2: #163C7A;
+    --navy-soft: #E7EDF7;  /* 옅은 남색 */
+    --ink: #172033;
+    --muted: #5F6B7E;
+    --bg: #F3F5F9;
+    --line: #D6DCE6;
+    --error: #C62828;
+  }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f4f6fa; color: #1a1d24; }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1f3c88; color: #fff; }
-  header h1 { font-size: 17px; margin: 0; }
-  header .who { font-size: 12px; opacity: .85; }
-  header button { background: transparent; color: #fff; border: 1px solid #fff8; }
-  .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px #0001; }
-  h2 { font-size: 16px; margin: 0 0 12px; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
-  input, select { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #c9ced8; border-radius: 8px; background: #fff; }
-  .email-row { display: flex; align-items: center; gap: 6px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "HUFS", "Noto Sans SC", -apple-system, "Apple SD Gothic Neo", "PingFang SC", "Microsoft YaHei", "Noto Sans KR", sans-serif;
+    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    word-break: keep-all; overflow-wrap: anywhere;  /* 한국어 단어 중간에서 줄바꿈 방지 */
+  }
+  /* 중국어 화면: 중국어 글꼴을 먼저 (문장부호가 어색해지지 않도록) */
+  html:lang(zh-CN) body { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; }
+  .wrap { max-width: var(--w); margin: 0 auto; padding: 20px 16px 48px; }
+
+  /* 상단 남색 영역 */
+  .langbar, header { background: var(--navy); color: #fff; padding-left: max(16px, calc((100% - var(--w)) / 2 + 16px)); padding-right: max(16px, calc((100% - var(--w)) / 2 + 16px)); }
+  .langbar { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; padding-bottom: 10px; }
+  .langbar .school { font-size: 12.5px; color: #C9D6EE; font-weight: 500; }
+  .langbar .seg { display: inline-flex; border: 1px solid #ffffff55; border-radius: 99px; padding: 2px; }
+  .langbar button { padding: 4px 13px; font-size: 13px; border-radius: 99px; background: transparent; color: #C9D6EE; font-weight: 500; border: 0; }
+  .langbar button.on { background: #fff; color: var(--navy); font-weight: 700; }
+  header { display: flex; align-items: center; gap: 12px; padding-top: 4px; padding-bottom: 16px; }
+  header .brand { flex: 1; min-width: 0; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  header .who { font-size: 12.5px; color: #C9D6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header button { background: transparent; color: #fff; border: 1px solid #ffffff66; padding: 7px 12px; font-size: 13px; }
+
+  /* 첫 화면 소개 */
+  .hero { margin: 10px 2px 22px; }
+  .hero h2 { font-size: 23px; line-height: 1.35; margin: 0 0 8px; letter-spacing: -0.02em; color: var(--navy); }
+  .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 16px; border: 1px solid #E1E6EE; }
+  h2 { font-size: 17px; margin: 0 0 14px; letter-spacing: -0.01em; color: var(--navy); }
+  label { display: block; font-size: 13.5px; font-weight: 600; margin: 16px 0 6px; }
+  input, select { width: 100%; padding: 11px 12px; font: inherit; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  input:focus, select:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px var(--navy-soft); }
+  .email-row { display: flex; align-items: center; gap: 8px; }
   .email-row input { flex: 1; }
-  .email-row span { font-size: 15px; color: #555; white-space: nowrap; }
-  button { padding: 10px 14px; font-size: 15px; border: 0; border-radius: 8px; background: #1f3c88; color: #fff; cursor: pointer; }
-  button.full { width: 100%; margin-top: 16px; }
-  button.light { background: #e8ecf5; color: #1f3c88; }
-  button:disabled { background: #b8bfcc; cursor: default; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-  .tabs button { flex: 1; background: #e8ecf5; color: #1f3c88; }
-  .tabs button.on { background: #1f3c88; color: #fff; }
-  .msg { font-size: 13px; margin-top: 10px; color: #1f6b35; }
-  .msg.error { color: #d11a2a; }
-  .invalid { border: 2px solid #d11a2a !important; }
-  .req-error { color: #d11a2a; font-size: 13px; margin-top: 4px; }
-  .hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
-  .item { border: 1px solid #e3e6ec; border-radius: 10px; padding: 12px; margin-top: 10px; }
-  .item .title { font-weight: 700; }
-  .item .meta { font-size: 13px; color: #555; margin-top: 4px; }
-  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
-  .badge.open { background: #fff4d6; color: #8a5a00; }
-  .badge.matched { background: #dcf3e2; color: #1f6b35; }
-  .badge.past { background: #eceef2; color: #666; }
-  .applicant { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; }
-  .notice { background: #eef4ff; border-radius: 8px; padding: 10px; font-size: 13px; margin-top: 8px; line-height: 1.5; }
-  .done { text-align: center; padding: 24px 8px; }
-  .done .big { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-  .empty { font-size: 14px; color: #888; margin-top: 8px; }
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .stat { background: #f4f6fa; border-radius: 10px; padding: 12px; }
-  .stat .num { font-size: 22px; font-weight: 700; color: #1f3c88; }
-  .stat .lbl { font-size: 12px; color: #555; margin-top: 2px; }
-  .bar-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+  .email-row span { color: var(--muted); white-space: nowrap; font-weight: 500; }
+
+  button { font: inherit; padding: 11px 16px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; cursor: pointer; font-weight: 600; }
+  button:hover { background: var(--navy-2); }
+  button:focus-visible, a:focus-visible { outline: 3px solid #8FB0E6; outline-offset: 2px; }
+  button.full { width: 100%; margin-top: 18px; padding: 13px; }
+  button.light { background: #fff; color: var(--navy); border: 1.5px solid var(--line); }
+  button.light:hover { background: var(--navy-soft); }
+  button:disabled, button:disabled:hover { background: #C8D0DC; color: #fff; border-color: transparent; cursor: default; }
+
+  .tabs { display: flex; border-bottom: 1.5px solid var(--line); margin: -4px 0 6px; }
+  .tabs button, .tabs button:hover { flex: 1; background: transparent; color: var(--muted); border-radius: 0; padding: 10px; border-bottom: 3px solid transparent; margin-bottom: -1.5px; }
+  .tabs button.on { color: var(--navy); border-bottom-color: var(--navy); }
+
+  .msg { font-size: 13.5px; margin-top: 12px; color: var(--navy-2); }
+  .msg.error { color: var(--error); }
+  .invalid { border-color: var(--error) !important; box-shadow: 0 0 0 3px #FBE9E9 !important; }
+  .req-error { color: var(--error); font-size: 13px; margin-top: 5px; font-weight: 500; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .empty { font-size: 14px; color: var(--muted); padding: 6px 0; }
+
+  /* 요청 카드 */
+  .item { position: relative; background: #fff; border: 1.5px solid var(--line); border-left: 5px solid var(--navy); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .item .title { font-weight: 700; font-size: 16px; padding-right: 86px; }
+  .item .meta { font-size: 14px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .badge { position: absolute; top: 14px; right: 14px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .badge.open { background: var(--navy-soft); color: var(--navy); }
+  .badge.matched { background: var(--navy); color: #fff; }
+  .badge.past { background: #EDEFF3; color: #8A93A3; }
+  .item:has(.badge.past) { border-left-color: #C8D0DC; }
+
+  .applicant { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; padding-top: 10px; border-top: 1px solid #EDF0F5; }
+  .applicant button { padding: 7px 14px; font-size: 14px; }
+  .notice { background: var(--navy-soft); border-radius: 10px; padding: 11px 12px; font-size: 13.5px; margin-top: 10px; line-height: 1.6; }
+  .notice b { color: var(--navy); word-break: break-all; }
+  .item button.light { padding: 7px 14px; font-size: 14px; }
+
+  .done { text-align: center; padding: 22px 8px 6px; }
+  .done .big { font-size: 21px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
+  .done .big::before { content: "✓"; display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 26px; }
+
+  /* 관리자 */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .stat { background: #fff; padding: 14px; }
+  .stat .num { font-size: 26px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .stat .lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
   .bar-row .name { width: 110px; flex-shrink: 0; }
-  .bar-row .bar { height: 12px; background: #1f3c88; border-radius: 6px; }
-  .bar-row .cnt { color: #555; }
-  a.mail { display: inline-block; margin-top: 8px; font-size: 13px; color: #1f3c88; }
-  .langbar { display: flex; justify-content: flex-end; gap: 4px; padding: 6px 12px; background: #16295e; }
-  .langbar button { padding: 4px 10px; font-size: 13px; background: transparent; color: #cdd6f0; border: 1px solid #ffffff40; }
-  .langbar button.on { background: #fff; color: #1f3c88; font-weight: 700; }
+  .bar-row .bar { height: 10px; background: var(--navy); border-radius: 5px; }
+  .bar-row .cnt { color: var(--muted); font-variant-numeric: tabular-nums; }
+  a.mail { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--navy-2); font-weight: 600; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .done .big::before { animation: pop .3s ease-out both; }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  }
+  .logo { width: 30px; height: 30px; border-radius: 50%; background: #fff; padding: 2px; vertical-align: middle; margin-right: 8px; }
+  .langbar .school { display: flex; align-items: center; }
+  .hero-logo { width: 72px; height: 72px; margin-bottom: 14px; border-radius: 50%; background: #fff; padding: 4px; box-shadow: 0 0 0 1px var(--line); }
+  footer { max-width: var(--w); margin: 0 auto; padding: 0 16px 28px; font-size: 12px; color: var(--muted); text-align: center; }
+  .hero-char { display: block; width: 190px; height: auto; margin: 0 auto 6px; }
+  .done-char { width: 120px; height: 120px; border-radius: 50%; margin-bottom: 12px; }
+  .done .big::before { content: none; }
+  /* 빈 목록일 때 캐릭터 */
+  #my-requests > .empty, #open-requests > .empty { text-align: center; padding-top: 4px; }
+  #my-requests > .empty::before, #open-requests > .empty::before {
+    content: ""; display: block; width: 130px; height: 130px; margin: 0 auto 4px;
+    background: center / contain no-repeat;
+  }
+  #my-requests > .empty::before { background-image: url("char-sign.png"); }
+  #open-requests > .empty::before { background-image: url("char-relax.png"); }
+
+  /* ===== 컴퓨터 화면 (가로 900px 이상) ===== */
+  @media (min-width: 900px) {
+    :root { --w: 1080px; }
+    .wrap { padding-top: 32px; }
+    .view:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .view .card { margin-bottom: 0; }
+
+    /* 첫 화면: 왼쪽 소개 + 오른쪽 로그인 */
+    #view-auth:not([hidden]) { grid-template-columns: 1.15fr 1fr; align-items: center; min-height: 68vh; gap: 48px; }
+    .hero { margin: 0; }
+    .hero-char { width: 300px; margin: 0 0 18px; }
+    .hero h2 { font-size: 32px; }
+    .hero p { font-size: 16px; max-width: 30em; }
+
+    /* 유학생: 왼쪽 요청 쓰기(스크롤해도 고정) + 오른쪽 내 요청 */
+    #view-student:not([hidden]) { grid-template-columns: 420px 1fr; }
+    #view-student > .card:first-child { position: sticky; top: 24px; }
+
+    /* 관리자: 위 두 칸 + 아래 미매칭 목록 전체 너비 */
+    #view-admin > .card:last-child { grid-column: 1 / -1; }
+
+    header h1 { font-size: 22px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="langbar"><button data-lang="ko" class="on">한국어</button><button data-lang="zh">中文</button></div>
+<div class="langbar"><span class="school"><img class="logo" src="logo.png" alt=""><span data-i18n="schoolOnly">한국외대 학생 전용</span></span><div class="seg"><button data-lang="ko" class="on">한국어</button><button data-lang="zh">中文</button></div></div>
 
 <header id="topbar" hidden>
-  <div>
-    <h1 data-i18n="appTitle">버디 매칭</h1>
-    <div class="who" id="who"></div>
+  <div class="brand">
+    <div style="min-width:0">
+      <h1 data-i18n="appTitle">버디 매칭</h1>
+      <div class="who" id="who"></div>
+    </div>
   </div>
   <button id="logout" data-i18n="logout">로그아웃</button>
 </header>
@@ -74,8 +174,14 @@
 
   <!-- 로그인 · 회원가입 -->
   <section class="view" id="view-auth">
+    <div class="hero">
+      <img class="hero-char" src="char-bench.png" alt="">
+      <div>
+        <h2 data-i18n="authTitle">중국인 유학생 생활 도움 요청·버디 매칭</h2>
+        <p data-i18n="authSub">병원·은행·행정기관에 혼자 가기 막막할 때, 한국인 버디에게 도움을 요청하세요.</p>
+      </div>
+    </div>
     <div class="card">
-      <h2 data-i18n="authTitle">중국인 유학생 생활 도움 요청·버디 매칭</h2>
       <div class="tabs">
         <button id="tab-login" class="on" data-i18n="tabLogin">로그인</button>
         <button id="tab-signup" data-i18n="tabSignup">회원가입</button>
@@ -145,6 +251,7 @@
       </form>
 
       <div id="req-done" class="done" hidden>
+        <img class="done-char" src="char-search.png" alt="">
         <div class="big" id="done-title" data-i18n="done">완료되었습니다</div>
         <div data-i18n="doneSub">버디 학생들의 요청 목록에 등록되었습니다.</div>
         <button class="full light" id="new-req" data-i18n="newReq">새 요청 쓰기</button>
@@ -188,6 +295,8 @@
   </section>
 
 </div>
+
+<footer data-i18n="disclaimer">학생 개인 프로젝트 시제품입니다. 한국외대 공식 서비스가 아닙니다.</footer>
 
 <script type="module" src="app.js"></script>
 </body>
