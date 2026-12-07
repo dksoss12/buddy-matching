@@ -150,6 +150,21 @@ function toggleEtc(selectId, boxId) {
 toggleEtc('place', 'place-etc-box');
 toggleEtc('help', 'help-etc-box');
 
+// 수정 모드: 같은 입력 화면을 다시 씀
+let editingId = null;
+function setEditMode(id) {
+  editingId = id;
+  $('req-title').dataset.i18n = id ? 'editTitle' : 'reqTitle';
+  $('req-title').textContent = t($('req-title').dataset.i18n);
+  $('edit-cancel').hidden = !id;
+}
+$('edit-cancel').onclick = () => {
+  setEditMode(null);
+  $('req-form').reset();
+  $('place-etc-box').hidden = true;
+  $('help-etc-box').hidden = true;
+};
+
 function mark(inputId, errId, bad) {
   $(inputId).classList.toggle('invalid', bad);
   $(errId).hidden = !bad;
@@ -172,12 +187,22 @@ $('req-form').addEventListener('submit', async (e) => {
   ].some(Boolean);
   if (bad) return;
 
-  const { error } = await sb.from('requests').insert({
+  const fields = {
     place, place_etc: place === '기타' ? placeEtc : null,
     help_type: help, help_etc: help === '기타' ? helpEtc : null,
     req_date: $('req-date').value, req_time: $('req-time').value,
-  });
-  if (error) return setMsg('req-msg', `${t('regFail')}: ${error.message}`, true);
+  };
+  const wasEditing = editingId;
+  const { error } = wasEditing
+    ? await sb.rpc('edit_request', {
+        req_id: wasEditing, p_place: fields.place, p_place_etc: fields.place_etc,
+        p_help: fields.help_type, p_help_etc: fields.help_etc, p_date: fields.req_date, p_time: fields.req_time })
+    : await sb.from('requests').insert(fields);
+  if (error) return setMsg('req-msg', `${t(wasEditing ? 'editFail' : 'regFail')}: ${error.message}`, true);
+
+  setEditMode(null);
+  $('done-title').dataset.i18n = wasEditing ? 'editDone' : 'done';
+  $('done-title').textContent = t($('done-title').dataset.i18n);
 
   setMsg('req-msg', '');
   $('req-form').reset();
@@ -188,7 +213,7 @@ $('req-form').addEventListener('submit', async (e) => {
   loadStudent();
 });
 
-$('new-req').onclick = () => { $('req-done').hidden = true; $('req-form').hidden = false; };
+$('new-req').onclick = () => { $('req-done').hidden = true; $('req-form').hidden = false; setEditMode(null); };
 
 async function emailsOf(ids) {
   if (!ids.length) return {};
@@ -231,10 +256,28 @@ async function loadStudent() {
     const notice = buddyCanceled.has(r.id) ? `<div class="notice">${t('buddyCanceled')}</div>` : '';
     return `<div class="item">${head}<span class="badge open">${t('statusOpen')}</span></div>
       <div class="meta">${esc(whenText(r))}</div>${notice}${list}
+      ${mine.length ? '' : `<button class="edit light" data-req="${r.id}" style="margin-top:8px;margin-right:6px">${t('editReq')}</button>`}
       <button class="del light" data-req="${r.id}" style="margin-top:8px">${t('deleteReq')}</button></div>`;
   }).join('');
 
   bindCancel(box);
+  box.querySelectorAll('.edit').forEach((btn) => {
+    btn.onclick = () => {
+      const r = visible.find((x) => String(x.id) === btn.dataset.req);
+      $('req-done').hidden = true;
+      $('req-form').hidden = false;
+      $('place').value = r.place;
+      $('help').value = r.help_type;
+      $('place-etc').value = r.place_etc || '';
+      $('help-etc').value = r.help_etc || '';
+      $('place-etc-box').hidden = r.place !== '기타';
+      $('help-etc-box').hidden = r.help_type !== '기타';
+      $('req-date').value = r.req_date;
+      $('req-time').value = String(r.req_time).slice(0, 5);
+      setEditMode(r.id);
+      $('req-title').scrollIntoView({ behavior: 'smooth' });
+    };
+  });
   box.querySelectorAll('.del').forEach((btn) => {
     btn.onclick = async () => {
       if (!confirm(t('confirmDelete'))) return;

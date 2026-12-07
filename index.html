@@ -109,7 +109,7 @@
   <!-- 유학생 화면 -->
   <section class="view" id="view-student" hidden>
     <div class="card">
-      <h2 data-i18n="reqTitle">도움 요청하기</h2>
+      <h2 id="req-title" data-i18n="reqTitle">도움 요청하기</h2>
       <form id="req-form" novalidate>
         <label for="place" data-i18n="place">도움이 필요한 장소</label>
         <select id="place">
@@ -140,11 +140,12 @@
         <div class="req-error" id="time-err" hidden data-i18n="required">필수 입력 사항입니다</div>
 
         <button class="full" type="submit" data-i18n="submit">완료</button>
+        <button class="full light" type="button" id="edit-cancel" data-i18n="editCancel" hidden>수정 취소</button>
         <div id="req-msg" class="msg"></div>
       </form>
 
       <div id="req-done" class="done" hidden>
-        <div class="big" data-i18n="done">완료되었습니다</div>
+        <div class="big" id="done-title" data-i18n="done">완료되었습니다</div>
         <div data-i18n="doneSub">버디 학생들의 요청 목록에 등록되었습니다.</div>
         <button class="full light" id="new-req" data-i18n="newReq">새 요청 쓰기</button>
       </div>
