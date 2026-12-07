@@ -6,6 +6,7 @@
 <title>버디 매칭 · 유학생 생활 도움 요청</title>
 <style>
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f4f6fa; color: #1a1d24; }
   .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1f3c88; color: #fff; }
@@ -52,16 +53,21 @@
   .bar-row .bar { height: 12px; background: #1f3c88; border-radius: 6px; }
   .bar-row .cnt { color: #555; }
   a.mail { display: inline-block; margin-top: 8px; font-size: 13px; color: #1f3c88; }
+  .langbar { display: flex; justify-content: flex-end; gap: 4px; padding: 6px 12px; background: #16295e; }
+  .langbar button { padding: 4px 10px; font-size: 13px; background: transparent; color: #cdd6f0; border: 1px solid #ffffff40; }
+  .langbar button.on { background: #fff; color: #1f3c88; font-weight: 700; }
 </style>
 </head>
 <body>
 
+<div class="langbar"><button data-lang="ko" class="on">한국어</button><button data-lang="zh">中文</button></div>
+
 <header id="topbar" hidden>
   <div>
-    <h1>버디 매칭</h1>
+    <h1 data-i18n="appTitle">버디 매칭</h1>
     <div class="who" id="who"></div>
   </div>
-  <button id="logout">로그아웃</button>
+  <button id="logout" data-i18n="logout">로그아웃</button>
 </header>
 
 <div class="wrap">
@@ -69,32 +75,32 @@
   <!-- 로그인 · 회원가입 -->
   <section class="view" id="view-auth">
     <div class="card">
-      <h2>중국인 유학생 생활 도움 요청·버디 매칭</h2>
+      <h2 data-i18n="authTitle">중국인 유학생 생활 도움 요청·버디 매칭</h2>
       <div class="tabs">
-        <button id="tab-login" class="on">로그인</button>
-        <button id="tab-signup">회원가입</button>
+        <button id="tab-login" class="on" data-i18n="tabLogin">로그인</button>
+        <button id="tab-signup" data-i18n="tabSignup">회원가입</button>
       </div>
 
       <form id="login-form">
-        <label for="li-id">학교 이메일</label>
-        <div class="email-row"><input id="li-id" autocomplete="username" placeholder="아이디"><span>@hufs.ac.kr</span></div>
-        <label for="li-pw">비밀번호</label>
+        <label for="li-id" data-i18n="schoolEmail">학교 이메일</label>
+        <div class="email-row"><input id="li-id" autocomplete="username" placeholder="아이디" data-i18n-ph="idPh"><span>@hufs.ac.kr</span></div>
+        <label for="li-pw" data-i18n="password">비밀번호</label>
         <input id="li-pw" type="password" autocomplete="current-password">
-        <button class="full" type="submit">로그인</button>
+        <button class="full" type="submit" data-i18n="btnLogin">로그인</button>
         <div id="li-msg" class="msg"></div>
       </form>
 
       <form id="signup-form" hidden>
-        <label for="su-id">학교 이메일 (앞부분만 입력)</label>
-        <div class="email-row"><input id="su-id" autocomplete="username" placeholder="아이디"><span>@hufs.ac.kr</span></div>
-        <label for="su-pw">비밀번호 (6자 이상)</label>
+        <label for="su-id" data-i18n="schoolEmailFront">학교 이메일 (앞부분만 입력)</label>
+        <div class="email-row"><input id="su-id" autocomplete="username" placeholder="아이디" data-i18n-ph="idPh"><span>@hufs.ac.kr</span></div>
+        <label for="su-pw" data-i18n="password6">비밀번호 (6자 이상)</label>
         <input id="su-pw" type="password" autocomplete="new-password">
-        <label for="su-role">역할</label>
+        <label for="su-role" data-i18n="role">역할</label>
         <select id="su-role">
-          <option value="student">중국인 유학생 (도움 요청)</option>
-          <option value="buddy">한국인 버디 학생 (도움 제공)</option>
+          <option value="student" data-i18n="roleStudentLong">중국인 유학생 (도움 요청)</option>
+          <option value="buddy" data-i18n="roleBuddyLong">한국인 버디 학생 (도움 제공)</option>
         </select>
-        <button class="full" type="submit">가입하기</button>
+        <button class="full" type="submit" data-i18n="btnSignup">가입하기</button>
         <div id="su-msg" class="msg"></div>
       </form>
     </div>
@@ -103,49 +109,49 @@
   <!-- 유학생 화면 -->
   <section class="view" id="view-student" hidden>
     <div class="card">
-      <h2>도움 요청하기</h2>
+      <h2 data-i18n="reqTitle">도움 요청하기</h2>
       <form id="req-form" novalidate>
-        <label for="place">도움이 필요한 장소</label>
+        <label for="place" data-i18n="place">도움이 필요한 장소</label>
         <select id="place">
-          <option>병원</option><option>은행</option><option>통신사</option><option>행정기관</option><option>기타</option>
+          <option value="병원" data-cat="병원">병원</option><option value="은행" data-cat="은행">은행</option><option value="통신사" data-cat="통신사">통신사</option><option value="행정기관" data-cat="행정기관">행정기관</option><option value="기타" data-cat="기타">기타</option>
         </select>
         <div id="place-etc-box" hidden>
-          <input id="place-etc" maxlength="20" placeholder="장소를 짧게 입력">
-          <div class="hint">병명·여권번호·연락처 같은 개인 정보는 적지 마세요 (20자 이내)</div>
-          <div class="req-error" id="place-etc-err" hidden>필수 입력 사항입니다</div>
+          <input id="place-etc" maxlength="20" placeholder="장소를 짧게 입력" data-i18n-ph="placeEtcPh">
+          <div class="hint" data-i18n="etcHint">병명·여권번호·연락처 같은 개인 정보는 적지 마세요 (20자 이내)</div>
+          <div class="req-error" id="place-etc-err" hidden data-i18n="required">필수 입력 사항입니다</div>
         </div>
 
-        <label for="help">도움 종류</label>
+        <label for="help" data-i18n="help">도움 종류</label>
         <select id="help">
-          <option>동행</option><option>통역</option><option>서류 작성 도움</option><option>기타</option>
+          <option value="동행" data-cat="동행">동행</option><option value="통역" data-cat="통역">통역</option><option value="서류 작성 도움" data-cat="서류 작성 도움">서류 작성 도움</option><option value="기타" data-cat="기타">기타</option>
         </select>
         <div id="help-etc-box" hidden>
-          <input id="help-etc" maxlength="20" placeholder="도움 종류를 짧게 입력">
-          <div class="hint">병명·여권번호·연락처 같은 개인 정보는 적지 마세요 (20자 이내)</div>
-          <div class="req-error" id="help-etc-err" hidden>필수 입력 사항입니다</div>
+          <input id="help-etc" maxlength="20" placeholder="도움 종류를 짧게 입력" data-i18n-ph="helpEtcPh">
+          <div class="hint" data-i18n="etcHint">병명·여권번호·연락처 같은 개인 정보는 적지 마세요 (20자 이내)</div>
+          <div class="req-error" id="help-etc-err" hidden data-i18n="required">필수 입력 사항입니다</div>
         </div>
 
-        <label for="req-date">날짜</label>
+        <label for="req-date" data-i18n="date">날짜</label>
         <input id="req-date" type="date">
-        <div class="req-error" id="date-err" hidden>필수 입력 사항입니다</div>
+        <div class="req-error" id="date-err" hidden data-i18n="required">필수 입력 사항입니다</div>
 
-        <label for="req-time">시간</label>
+        <label for="req-time" data-i18n="time">시간</label>
         <input id="req-time" type="time">
-        <div class="req-error" id="time-err" hidden>필수 입력 사항입니다</div>
+        <div class="req-error" id="time-err" hidden data-i18n="required">필수 입력 사항입니다</div>
 
-        <button class="full" type="submit">완료</button>
+        <button class="full" type="submit" data-i18n="submit">완료</button>
         <div id="req-msg" class="msg"></div>
       </form>
 
       <div id="req-done" class="done" hidden>
-        <div class="big">완료되었습니다</div>
-        <div>버디 학생들의 요청 목록에 등록되었습니다.</div>
-        <button class="full light" id="new-req">새 요청 쓰기</button>
+        <div class="big" data-i18n="done">완료되었습니다</div>
+        <div data-i18n="doneSub">버디 학생들의 요청 목록에 등록되었습니다.</div>
+        <button class="full light" id="new-req" data-i18n="newReq">새 요청 쓰기</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>내 요청</h2>
+      <h2 data-i18n="myReqs">내 요청</h2>
       <div id="my-requests"></div>
     </div>
   </section>
@@ -153,11 +159,11 @@
   <!-- 버디 화면 -->
   <section class="view" id="view-buddy" hidden>
     <div class="card">
-      <h2>내 매칭</h2>
+      <h2 data-i18n="myMatches">내 매칭</h2>
       <div id="my-matches"></div>
     </div>
     <div class="card">
-      <h2>도움 요청 목록 (모집 중)</h2>
+      <h2 data-i18n="openReqs">도움 요청 목록 (모집 중)</h2>
       <div id="open-requests"></div>
     </div>
   </section>
@@ -165,17 +171,17 @@
   <!-- 관리자(국제교류팀) 화면 -->
   <section class="view" id="view-admin" hidden>
     <div class="card">
-      <h2>운영 현황</h2>
+      <h2 data-i18n="adminStatus">운영 현황</h2>
       <div id="admin-stats"></div>
     </div>
     <div class="card">
-      <h2>장소별 요청 건수</h2>
+      <h2 data-i18n="byPlace">장소별 요청 건수</h2>
       <div id="admin-by-place"></div>
-      <h2 style="margin-top:18px">도움 종류별 요청 건수</h2>
+      <h2 style="margin-top:18px" data-i18n="byHelp">도움 종류별 요청 건수</h2>
       <div id="admin-by-help"></div>
     </div>
     <div class="card">
-      <h2>매칭되지 않은 요청</h2>
+      <h2 data-i18n="unmatched">매칭되지 않은 요청</h2>
       <div id="admin-unmatched"></div>
     </div>
   </section>
