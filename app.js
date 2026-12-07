@@ -4,8 +4,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // ① 여기 두 줄만 바꾸면 돼요 (Supabase → Project Settings → API)
 //    anon public 키만 넣고, service_role 키는 절대 넣지 마세요.
 // ==========================================================
-const SUPABASE_URL = '여기에_Project_URL_붙여넣기';
-const SUPABASE_ANON_KEY = '여기에_anon_public_키_붙여넣기';
+const SUPABASE_URL = 'https://iajonclsmcfemqdbkrhj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_QQYhGMXLIhAahbQpvz-dBQ_MxE5ZVM3';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const DOMAIN = '@hufs.ac.kr';
