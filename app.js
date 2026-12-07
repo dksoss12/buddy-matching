@@ -1,12 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { TEXT } from './i18n.js';
 
-// ==========================================================
-// ① 여기 두 줄만 바꾸면 돼요 (Supabase → Project Settings → API)
-//    anon public(Publishable) 키만 넣고, service_role(Secret) 키는 절대 넣지 마세요.
-// ==========================================================
-const SUPABASE_URL = 'https://iajonclsmcfemqdbkrhj.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_QQYhGMXLIhAahbQpvz-dBQ_MxE5ZVM3';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js'; // 열쇠는 config.js에 (한 번만 설정)
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const DOMAIN = '@hufs.ac.kr';
@@ -100,6 +95,7 @@ function renderWho() {
 }
 function reloadView() {
   if (!me) return;
+  loadNotifications();
   if (me.role === 'student') loadStudent();
   else if (me.role === 'admin') loadAdmin();
   else loadBuddy();
@@ -110,6 +106,7 @@ async function refresh() {
   if (!session) {
     me = null;
     $('topbar').hidden = true;
+    $('notif-panel').hidden = true;
     show('view-auth');
     return;
   }
@@ -380,3 +377,40 @@ async function loadAdmin() {
         <a class="mail" href="mailto:${encodeURIComponent(r.student_email)}">${t('mailStudent')}</a></div>`).join('')
     : `<div class="empty">${t('noUnmatched')}</div>`;
 }
+
+// ---------- 앱 안 알림 (지원 · 매칭 확정 · 취소) ----------
+const NOTIF_TEXT = { applied: 'nApplied', matched: 'nMatched', canceled_by_student: 'nCanceledByStudent', canceled_by_buddy: 'nCanceledByBuddy' };
+let notifs = [];
+
+function renderNotifs() {
+  const unread = notifs.filter((n) => !n.is_read).length;
+  $('bell-count').textContent = unread > 9 ? '9+' : unread;
+  $('bell-count').hidden = unread === 0;
+  $('notif-list').innerHTML = notifs.length
+    ? notifs.map((n) => `<div class="notif ${n.is_read ? '' : 'unread'}">
+        <div>${esc(t(NOTIF_TEXT[n.kind], { req: `${label(n.place, n.place_etc)} · ${label(n.help_type, n.help_etc)} (${whenText(n)})` }))}</div>
+        <div class="notif-time">${new Date(n.created_at).toLocaleString(locale())}</div></div>`).join('')
+    : `<div class="empty">${t('noNotifications')}</div>`;
+}
+
+async function loadNotifications() {
+  if (!me) return;
+  const { data } = await sb.from('notifications').select('*').eq('user_id', me.id)
+    .order('created_at', { ascending: false }).limit(20);
+  notifs = data || [];
+  renderNotifs();
+}
+
+$('bell').onclick = async () => {
+  const opening = $('notif-panel').hidden;
+  $('notif-panel').hidden = !opening;
+  $('bell').setAttribute('aria-expanded', String(opening));
+  if (opening && notifs.some((n) => !n.is_read)) {
+    renderNotifs(); // 안 읽은 알림을 굵게 보여준 뒤 읽음 처리
+    await sb.from('notifications').update({ is_read: true }).eq('user_id', me.id).eq('is_read', false);
+    notifs = notifs.map((n) => ({ ...n, is_read: true }));
+    $('bell-count').hidden = true;
+  }
+};
+// 30초마다 새 알림 확인
+setInterval(() => { if (me && !document.hidden) loadNotifications(); }, 30000);

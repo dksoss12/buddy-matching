@@ -154,6 +154,17 @@
 
     header h1 { font-size: 22px; }
   }
+  .bell { position: relative; padding: 7px 10px; display: inline-grid; place-items: center; }
+  .bell-count { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px;
+    background: #fff; color: var(--navy); font-size: 11.5px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--navy); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .notif-panel { border: 1.5px solid var(--navy); }
+  .notif { padding: 10px 0; border-bottom: 1px solid #EDF0F5; font-size: 14px; }
+  .notif:last-child { border-bottom: 0; }
+  .notif.unread { font-weight: 600; }
+  .notif.unread > div:first-child::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--navy); margin-right: 6px; vertical-align: middle; }
+  .notif-time { font-size: 12.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  @media (min-width: 900px) { .notif-panel { margin-bottom: 24px; } }
 </style>
 </head>
 <body>
@@ -167,10 +178,19 @@
       <div class="who" id="who"></div>
     </div>
   </div>
+  <button id="bell" class="bell" aria-expanded="false" aria-controls="notif-panel">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    <span class="sr-only" data-i18n="notifications">알림</span><span id="bell-count" class="bell-count" hidden>0</span>
+  </button>
   <button id="logout" data-i18n="logout">로그아웃</button>
 </header>
 
 <div class="wrap">
+
+  <section id="notif-panel" class="card notif-panel" hidden>
+    <h2 data-i18n="notifications">알림</h2>
+    <div id="notif-list"></div>
+  </section>
 
   <!-- 로그인 · 회원가입 -->
   <section class="view" id="view-auth">
