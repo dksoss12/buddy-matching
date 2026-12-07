@@ -107,6 +107,7 @@ async function refresh() {
     me = null;
     $('topbar').hidden = true;
     $('notif-panel').hidden = true;
+    $('withdraw-box').hidden = true;
     show('view-auth');
     return;
   }
@@ -119,6 +120,7 @@ async function refresh() {
   me = data;
   await sb.rpc('cleanup_past'); // 약속 시간이 지난 매칭 건의 작성자 정보 정리
   $('topbar').hidden = false;
+  $('withdraw-box').hidden = false;
   renderWho();
   show(me.role === 'student' ? 'view-student' : me.role === 'admin' ? 'view-admin' : 'view-buddy');
   reloadView();
@@ -414,3 +416,20 @@ $('bell').onclick = async () => {
 };
 // 30초마다 새 알림 확인
 setInterval(() => { if (me && !document.hidden) loadNotifications(); }, 30000);
+
+// ---------- 회원 탈퇴 (진행 중인 매칭이 있으면 불가) ----------
+$('withdraw').onclick = async () => {
+  if (!confirm(t('confirmWithdraw'))) return;
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) {
+    alert(/ACTIVE_MATCH/.test(error.message) ? t('withdrawBlocked') : `${t('withdrawFail')}: ${error.message}`);
+    return;
+  }
+  await sb.auth.signOut().catch(() => {});
+  me = null;
+  $('topbar').hidden = true;
+  $('notif-panel').hidden = true;
+  $('withdraw-box').hidden = true;
+  show('view-auth');
+  setMsg('li-msg', t('withdrawn'));
+};
