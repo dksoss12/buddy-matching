@@ -167,6 +167,11 @@
   @media (min-width: 900px) { .notif-panel { margin-bottom: 24px; } }
   .withdraw-box { max-width: var(--w); margin: 0 auto; padding: 0 16px 8px; text-align: center; }
   .withdraw-box button, .withdraw-box button:hover { background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; padding: 6px 10px; text-decoration: underline; }
+  .pw-row { position: relative; }
+  .pw-row input { padding-right: 76px; }
+  .pw-toggle, .pw-toggle:hover { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: transparent; color: var(--navy-2); font-size: 13px; padding: 6px 10px; }
+  #otp-code { font-size: 22px; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -213,7 +218,7 @@
         <label for="li-id" data-i18n="schoolEmail">학교 이메일</label>
         <div class="email-row"><input id="li-id" autocomplete="username" placeholder="아이디" data-i18n-ph="idPh"><span>@hufs.ac.kr</span></div>
         <label for="li-pw" data-i18n="password">비밀번호</label>
-        <input id="li-pw" type="password" autocomplete="current-password">
+        <div class="pw-row"><input id="li-pw" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="li-pw" data-i18n="showPw">표시</button></div>
         <button class="full" type="submit" data-i18n="btnLogin">로그인</button>
         <div id="li-msg" class="msg"></div>
       </form>
@@ -222,7 +227,7 @@
         <label for="su-id" data-i18n="schoolEmailFront">학교 이메일 (앞부분만 입력)</label>
         <div class="email-row"><input id="su-id" autocomplete="username" placeholder="아이디" data-i18n-ph="idPh"><span>@hufs.ac.kr</span></div>
         <label for="su-pw" data-i18n="password6">비밀번호 (6자 이상)</label>
-        <input id="su-pw" type="password" autocomplete="new-password">
+        <div class="pw-row"><input id="su-pw" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="su-pw" data-i18n="showPw">표시</button></div>
         <label for="su-role" data-i18n="role">역할</label>
         <select id="su-role">
           <option value="student" data-i18n="roleStudentLong">중국인 유학생 (도움 요청)</option>
@@ -230,6 +235,17 @@
         </select>
         <button class="full" type="submit" data-i18n="btnSignup">가입하기</button>
         <div id="su-msg" class="msg"></div>
+      </form>
+
+      <form id="otp-form" hidden>
+        <h2 data-i18n="otpTitle">인증번호 입력</h2>
+        <div id="otp-info" class="hint"></div>
+        <label for="otp-code" data-i18n="otpLabel">메일로 받은 인증번호 (6자리)</label>
+        <input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+        <button class="full" type="submit" data-i18n="verify">인증하기</button>
+        <button class="full light" type="button" id="otp-resend" data-i18n="resend">인증번호 다시 받기</button>
+        <button class="full light" type="button" id="otp-back" data-i18n="otpBack">처음으로</button>
+        <div id="otp-msg" class="msg"></div>
       </form>
     </div>
   </section>

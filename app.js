@@ -8,6 +8,7 @@ const DOMAIN = '@hufs.ac.kr';
 
 const $ = (id) => document.getElementById(id);
 let me = null; // { id, email, role }
+let otpEmail = null; // 인증번호를 기다리는 이메일
 
 // ---------- 한국어 | 中文 전환 (NFR-02) ----------
 let lang = 'ko';
@@ -17,11 +18,13 @@ const cat = (word) => TEXT[lang].cat[word] ?? word; // 미리 정한 선택지�
 
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'ko';
+  document.querySelectorAll('.pw-toggle').forEach((b) => { b.dataset.i18n = $(b.dataset.target).type === 'password' ? 'showPw' : 'hidePw'; });
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('option[data-cat]').forEach((el) => { el.textContent = cat(el.dataset.cat); });
   document.querySelectorAll('.langbar button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
   document.title = t('appTitle');
+  if (otpEmail) $('otp-info').textContent = t('otpSent', { email: otpEmail });
   if (me) renderWho();
 }
 document.querySelectorAll('.langbar button').forEach((b) => {
@@ -76,7 +79,7 @@ $('signup-form').addEventListener('submit', async (e) => {
   });
   if (error) return setMsg('su-msg', `${t('signupFail')}: ${error.message}`, true);
   if (data.session) setMsg('su-msg', t('signedUp'));
-  else setMsg('su-msg', t('mailSent', { email }));
+  else showOtp(email);
 });
 
 $('login-form').addEventListener('submit', async (e) => {
@@ -84,10 +87,58 @@ $('login-form').addEventListener('submit', async (e) => {
   const email = emailFrom('li-id', 'li-msg');
   if (!email) return;
   const { error } = await sb.auth.signInWithPassword({ email, password: $('li-pw').value });
-  if (error) setMsg('li-msg', /confirm/i.test(error.message) ? t('needConfirm') : t('loginFail'), true);
+  if (error) {
+    if (/confirm/i.test(error.message)) {
+      await sb.auth.resend({ type: 'signup', email });
+      showOtp(email);
+    } else setMsg('li-msg', t('loginFail'), true);
+  }
 });
 
 $('logout').onclick = () => sb.auth.signOut();
+
+// ---------- 비밀번호 표시 / 숨기기 ----------
+document.querySelectorAll('.pw-toggle').forEach((b) => {
+  b.onclick = () => {
+    const input = $(b.dataset.target);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    b.dataset.i18n = input.type === 'password' ? 'showPw' : 'hidePw';
+    b.textContent = t(b.dataset.i18n);
+  };
+});
+
+// ---------- 가입 인증번호 (Supabase에서 이메일 인증을 켰을 때만 나타남) ----------
+function showOtp(email) {
+  otpEmail = email;
+  $('login-form').hidden = true;
+  $('signup-form').hidden = true;
+  document.querySelector('.tabs').hidden = true;
+  $('otp-form').hidden = false;
+  $('otp-info').textContent = t('otpSent', { email });
+  $('otp-code').value = '';
+  setMsg('otp-msg', '');
+  $('otp-code').focus();
+}
+$('otp-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const token = $('otp-code').value.trim();
+  if (!token) return setMsg('otp-msg', t('required'), true);
+  let { error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
+  if (error) ({ error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'signup' }));
+  if (error) return setMsg('otp-msg', t('otpInvalid'), true);
+  $('otp-form').hidden = true; // 인증되면 자동으로 로그인되어 화면이 바뀜
+  document.querySelector('.tabs').hidden = false;
+  $('login-form').hidden = false;
+});
+$('otp-resend').onclick = async () => {
+  const { error } = await sb.auth.resend({ type: 'signup', email: otpEmail });
+  setMsg('otp-msg', error ? `${t('resendFail')}: ${error.message}` : t('resent'), !!error);
+};
+$('otp-back').onclick = () => {
+  $('otp-form').hidden = true;
+  document.querySelector('.tabs').hidden = false;
+  $('tab-login').click();
+};
 
 function renderWho() {
   const roleName = { student: t('roleStudent'), buddy: t('roleBuddy'), admin: t('roleAdmin') }[me.role];
