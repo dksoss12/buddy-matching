@@ -128,6 +128,7 @@
     content: ""; display: block; width: 130px; height: 130px; margin: 0 auto 4px;
     background: center / contain no-repeat;
   }
+  #my-requests > .filter-empty::before { display: none; }
   #my-requests > .empty::before { background-image: url("char-sign.png"); }
   #open-requests > .empty::before { background-image: url("char-relax.png"); }
 
@@ -206,6 +207,13 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .chip { font-size: 12.5px; padding: 3px 9px; border-radius: 99px; background: var(--navy-soft); color: var(--navy); font-weight: 600; }
   .chip.lv { background: var(--navy); color: #fff; }
+  .filter { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; }
+  .filter button, .filter button:hover { background: #fff; color: var(--muted); border: 1.5px solid var(--line); padding: 6px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 600; }
+  .filter button b { font-weight: 700; margin-left: 2px; }
+  .filter button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .badge.thank { background: #FFF4D6; color: #8A5A00; }
+  .item:has(.badge.thank) { border-left-color: #E8B84A; }
+  .thank-btn { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -249,7 +257,7 @@
       </div>
 
       <form id="login-form">
-        <label for="li-id" data-i18n="schoolEmail">학교 이메일</label>
+        <label for="li-id" data-i18n="schoolEmailFront">학교 이메일 (앞부분만 입력)</label>
         <div class="email-row"><input id="li-id" autocomplete="username" placeholder="아이디" data-i18n-ph="idPh"><span>@hufs.ac.kr</span></div>
         <label for="li-pw" data-i18n="password">비밀번호</label>
         <div class="pw-row"><input id="li-pw" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="li-pw" data-i18n="showPw">표시</button></div>
@@ -332,6 +340,12 @@
 
     <div class="card">
       <h2 data-i18n="myReqs">내 요청</h2>
+      <div class="filter" id="req-filter" role="group">
+        <button type="button" data-f="all" class="on"><span data-i18n="fAll">전체</span> <b></b></button>
+        <button type="button" data-f="open"><span data-i18n="statusOpen">모집 중</span> <b></b></button>
+        <button type="button" data-f="matched"><span data-i18n="statusMatched">매칭 완료</span> <b></b></button>
+        <button type="button" data-f="past"><span data-i18n="fPast">지난 요청</span> <b></b></button>
+      </div>
       <div id="my-requests"></div>
     </div>
   </section>

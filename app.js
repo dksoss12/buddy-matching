@@ -311,26 +311,33 @@ async function loadStudent() {
   const { data: reqs, error } = await sb.from('requests').select('*').eq('student_id', me.id).order('req_date').order('req_time');
   if (error) { box.innerHTML = `<div class="empty">${t('loadFail')}: ${esc(error.message)}</div>`; return; }
 
-  // 매칭됐고 약속 시간이 지난 요청은 화면에서 사라짐
-  const visible = reqs.filter((r) => !(r.status === 'matched' && isPast(r)));
+  // 매칭된 요청은 약속 시간이 지나면 '도움 받았어요'를 누를 수 있게 잠깐 남고(최대 3일), 누르면 사라짐
+  const visible = reqs.filter((r) => !(r.status === 'matched' && r.completed_at));
+  updateFilterCounts(visible);
   if (!visible.length) { box.innerHTML = `<div class="empty">${t('noMyReqs')}</div>`; return; }
 
   const ids = visible.map((r) => r.id);
   const { data: apps } = await sb.from('applications').select('*').in('request_id', ids).order('created_at');
-  const emails = await emailsOf(visible.filter((r) => r.status === 'matched').map((r) => r.buddy_id));
+  const emails = await emailsOf(visible.filter((r) => r.status === 'matched' && !isPast(r)).map((r) => r.buddy_id));
   const { data: cancels } = await sb.from('cancellations').select('request_id,canceled_by').eq('student_id', me.id);
   const buddyCanceled = new Set((cancels || []).filter((c) => c.canceled_by === 'buddy').map((c) => c.request_id));
 
   box.innerHTML = visible.map((r) => {
     const head = `<div class="title">${esc(label(r.place, r.place_etc))} · ${esc(label(r.help_type, r.help_etc))}`;
+    if (r.status === 'matched' && isPast(r)) {
+      return `<div class="item" data-st="past">${head}<span class="badge thank">${t('statusThank')}</span></div>
+        <div class="meta">${esc(whenText(r))}</div>
+        <div class="notice">${t('thankAsk')}</div>
+        <button class="thank-btn" data-req="${r.id}">${t('thankBtn')}</button></div>`;
+    }
     if (r.status === 'matched') {
-      return `<div class="item">${head}<span class="badge matched">${t('statusMatched')}</span></div>
+      return `<div class="item" data-st="matched">${head}<span class="badge matched">${t('statusMatched')}</span></div>
         <div class="meta">${esc(whenText(r))}</div>
         <div class="notice">${t('buddyEmail')}: <b>${esc(emails[r.buddy_id] || '')}</b><br>${t('matchNotice')}</div>
         ${cancelBtn(r.id)}</div>`;
     }
     if (isPast(r)) {
-      return `<div class="item">${head}<span class="badge past">${t('statusPast')}</span></div>
+      return `<div class="item" data-st="past">${head}<span class="badge past">${t('statusPast')}</span></div>
         <div class="meta">${esc(whenText(r))} · ${t('notMatched')}</div></div>`;
     }
     const mine = (apps || []).filter((a) => a.request_id === r.id);
@@ -341,13 +348,23 @@ async function loadStudent() {
           <button data-req="${r.id}" data-buddy="${a.buddy_id}" class="pick">${t('pick')}</button></div>`).join('')
       : `<div class="empty">${t('noApplicants')}</div>`;
     const notice = buddyCanceled.has(r.id) ? `<div class="notice">${t('buddyCanceled')}</div>` : '';
-    return `<div class="item">${head}<span class="badge open">${t('statusOpen')}</span></div>
+    return `<div class="item" data-st="open">${head}<span class="badge open">${t('statusOpen')}</span></div>
       <div class="meta">${esc(whenText(r))}</div>${notice}${list}
       ${mine.length ? '' : `<button class="edit light" data-req="${r.id}" style="margin-top:8px;margin-right:6px">${t('editReq')}</button>`}
       <button class="del light" data-req="${r.id}" style="margin-top:8px">${t('deleteReq')}</button></div>`;
   }).join('');
 
   bindCancel(box);
+  applyFilter();
+  box.querySelectorAll('.thank-btn').forEach((btn) => {
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const { error: err } = await sb.rpc('complete_request', { req_id: Number(btn.dataset.req) });
+      if (err) { showAlert(`${t('thankFail')}: ${err.message}`); btn.disabled = false; return; }
+      await showAlert(t('thankSent'));
+      loadStudent();
+    };
+  });
   box.querySelectorAll('.edit').forEach((btn) => {
     btn.onclick = () => {
       const r = visible.find((x) => String(x.id) === btn.dataset.req);
@@ -499,7 +516,7 @@ async function loadAdmin() {
 }
 
 // ---------- 앱 안 알림 (지원 · 매칭 확정 · 취소) ----------
-const NOTIF_TEXT = { applied: 'nApplied', matched: 'nMatched', canceled_by_student: 'nCanceledByStudent', canceled_by_buddy: 'nCanceledByBuddy' };
+const NOTIF_TEXT = { applied: 'nApplied', matched: 'nMatched', canceled_by_student: 'nCanceledByStudent', canceled_by_buddy: 'nCanceledByBuddy', thanked: 'nThanked' };
 let notifs = [];
 
 function renderNotifs() {
@@ -551,3 +568,32 @@ $('withdraw').onclick = async () => {
   show('view-auth');
   setMsg('li-msg', t('withdrawn'));
 };
+
+// ---------- 내 요청 상태별 보기: 전체 / 모집 중 / 매칭 완료 / 지난 요청 ----------
+let reqFilter = 'all';
+function stOf(r) {
+  if (isPast(r)) return 'past';
+  return r.status === 'matched' ? 'matched' : 'open';
+}
+function updateFilterCounts(list) {
+  const n = { all: list.length, open: 0, matched: 0, past: 0 };
+  list.forEach((r) => { n[stOf(r)] += 1; });
+  $('req-filter').querySelectorAll('button').forEach((b) => { b.querySelector('b').textContent = n[b.dataset.f]; });
+}
+function applyFilter() {
+  const box = $('my-requests');
+  let shown = 0;
+  box.querySelectorAll(':scope > .item').forEach((el) => {
+    el.hidden = reqFilter !== 'all' && el.dataset.st !== reqFilter;
+    if (!el.hidden) shown += 1;
+  });
+  box.querySelector(':scope > .filter-empty')?.remove();
+  if (!shown && box.querySelector(':scope > .item')) box.insertAdjacentHTML('beforeend', `<div class="empty filter-empty">${t('fNone')}</div>`);
+}
+$('req-filter').querySelectorAll('button').forEach((b) => {
+  b.onclick = () => {
+    reqFilter = b.dataset.f;
+    $('req-filter').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    applyFilter();
+  };
+});
