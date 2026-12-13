@@ -333,7 +333,7 @@ async function loadStudent() {
     if (r.status === 'matched') {
       return `<div class="item" data-st="matched">${head}<span class="badge matched">${t('statusMatched')}</span></div>
         <div class="meta">${esc(whenText(r))}</div>
-        <div class="notice">${t('buddyEmail')}: <b>${esc(emails[r.buddy_id] || '')}</b><br>${t('matchNotice')}</div>
+        <div class="notice">${t('buddyEmail')}: <b>${esc(emails[r.buddy_id] || '')}</b><br>${t('matchNotice')}<div class="mail-check">📬 ${t('mailCheck')}</div></div>
         ${cancelBtn(r.id)}</div>`;
     }
     if (isPast(r)) {
@@ -447,7 +447,7 @@ async function loadBuddy() {
         <span class="badge past">${t('studentCanceled')}</span></div><div class="meta">${esc(whenText(c.requests))}</div></div>`).join('');
   const matchedHtml = myMatches.map((r) => `<div class="item"><div class="title">${esc(label(r.place, r.place_etc))} · ${esc(label(r.help_type, r.help_etc))}
         <span class="badge matched">${t('statusMatched')}</span></div><div class="meta">${esc(whenText(r))}</div>
-        <div class="notice">${t('studentEmail')}: <b>${esc(emails[r.student_id] || '')}</b><br>${t('matchNotice')}</div>
+        <div class="notice">${t('studentEmail')}: <b>${esc(emails[r.student_id] || '')}</b><br>${t('matchNotice')}<div class="mail-check">📬 ${t('mailCheck')}</div></div>
         ${cancelBtn(r.id)}</div>`).join('');
   $('my-matches').innerHTML = (matchedHtml + canceledHtml) || `<div class="empty">${t('noMatches')}</div>`;
   bindCancel($('my-matches'));
